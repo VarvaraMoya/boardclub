@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: ru.fa.boardclub.AccountWebTest
+-------------------------------------------------------------------------------
+Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.701 s -- in ru.fa.boardclub.AccountWebTest

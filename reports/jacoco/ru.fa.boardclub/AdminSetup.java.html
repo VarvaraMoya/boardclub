@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminSetup.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Клуб настольных игр</a> &gt; <a href="index.source.html" class="el_package">ru.fa.boardclub</a> &gt; <span class="el_source">AdminSetup.java</span></div><h1>AdminSetup.java</h1><pre class="source lang-java linenums">package ru.fa.boardclub;
+
+import java.nio.charset.StandardCharsets;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.*;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+@Component
+@Profile(&quot;!demo &amp; !test&quot;)
+class AdminSetup implements ApplicationRunner {
+    private final ClubUsers users;
+    private final PasswordEncoder encoder;
+    private final String password;
+
+<span class="fc" id="L18">    AdminSetup(ClubUsers users, PasswordEncoder encoder, @Value(&quot;${club.admin-password}&quot;) String password) {</span>
+<span class="fc" id="L19">        this.users = users;</span>
+<span class="fc" id="L20">        this.encoder = encoder;</span>
+<span class="fc" id="L21">        this.password = password;</span>
+<span class="fc" id="L22">    }</span>
+
+    @Override
+    @Transactional
+    public void run(ApplicationArguments args) {
+<span class="fc bfc" id="L27" title="All 4 branches covered.">        if (password.isBlank() || users.findByLogin(&quot;admin&quot;).isPresent()) return;</span>
+<span class="fc bfc" id="L28" title="All 4 branches covered.">        if (password.length() &lt; 8 || password.getBytes(StandardCharsets.UTF_8).length &gt; 72)</span>
+<span class="fc" id="L29">            throw new IllegalArgumentException(&quot;CLUB_ADMIN_PASSWORD: требуется минимум 8 символов и максимум 72 байта.&quot;);</span>
+<span class="fc" id="L30">        users.save(new ClubUser(&quot;admin&quot;, &quot;Администратор клуба&quot;, encoder.encode(password), Role.ADMIN));</span>
+<span class="fc" id="L31">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Сообщение')}"></head>
+<body>
+<header th:replace="~{layout :: bar('')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<p class="eyebrow" th:text="|Код ${status}|"></p><h1>Операция не выполнена</h1><p th:text="${messageText}"></p><a class="button" th:href="@{/games}">К игротеке</a>
+</main>
+</body>
+</html>

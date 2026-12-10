@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Игротека')}"></head>
+<body>
+<header th:replace="~{layout :: bar('games')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<div class="heading"><div><p class="eyebrow">Клуб настольных игр</p><h1>Игротека</h1></div>
+<a class="button" sec:authorize="hasAnyRole('STAFF','ADMIN')" th:href="@{/manage/games/new}">Добавить игру</a></div>
+<form class="filters" th:action="@{/games}" method="get">
+<label>Название<input name="q" placeholder="Найти игру" th:value="${param.q}"></label>
+<label>Жанр<input name="genre" placeholder="Любой" th:value="${param.genre}"></label>
+<label>Игроков<input name="players" type="number" min="1" max="100" th:value="${param.players}"></label>
+<label>До, минут<input name="minutes" type="number" min="1" max="1440" th:value="${param.minutes}"></label>
+<label>Порядок<select name="sort"><option value="title" th:selected="${sort == 'title'}">Название А–Я</option><option value="title-desc" th:selected="${sort == 'title-desc'}">Название Я–А</option>
+<option value="time" th:selected="${sort == 'time'}">Сначала короткие</option><option value="time-desc" th:selected="${sort == 'time-desc'}">Сначала долгие</option></select></label>
+<button>Найти</button><a th:href="@{/games}">Сбросить</a></form>
+<div class="table-box"><table><thead><tr><th>Игра</th><th>Жанр</th><th>Игроков</th><th>Партия, мин</th></tr></thead>
+<tbody><tr th:each="g : ${games}"><td><a class="item" th:href="@{/games/{id}(id=${g.id})}" th:text="${g.title}"></a></td><td th:text="${g.genre}"></td>
+<td th:text="${g.minPlayers == g.maxPlayers ? g.minPlayers : g.minPlayers + '–' + g.maxPlayers}"></td><td th:text="${g.minutes}"></td></tr>
+<tr th:if="${games.empty}"><td colspan="4" class="empty">Игры не найдены. Измените фильтры или сбросьте поиск.</td></tr></tbody></table></div>
+</main>
+</body>
+</html>

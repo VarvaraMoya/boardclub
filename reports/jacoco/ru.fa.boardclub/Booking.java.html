@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Booking.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Клуб настольных игр</a> &gt; <a href="index.source.html" class="el_package">ru.fa.boardclub</a> &gt; <span class="el_source">Booking.java</span></div><h1>Booking.java</h1><pre class="source lang-java linenums">package ru.fa.boardclub;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = &quot;booking&quot;)
+public class Booking {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = &quot;meeting_id&quot;)
+    private Meeting meeting;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = &quot;user_id&quot;)
+    private ClubUser user;
+    private LocalDateTime bookedAt;
+
+<span class="fc" id="L20">    protected Booking() {}</span>
+
+<span class="fc" id="L22">    Booking(Meeting meeting, ClubUser user, LocalDateTime bookedAt) {</span>
+<span class="fc" id="L23">        this.meeting = meeting;</span>
+<span class="fc" id="L24">        this.user = user;</span>
+<span class="fc" id="L25">        this.bookedAt = bookedAt;</span>
+<span class="fc" id="L26">    }</span>
+
+<span class="nc" id="L28">    public Long getId() { return id; }</span>
+<span class="fc" id="L29">    public Meeting getMeeting() { return meeting; }</span>
+<span class="fc" id="L30">    public ClubUser getUser() { return user; }</span>
+<span class="nc" id="L31">    public LocalDateTime getBookedAt() { return bookedAt; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

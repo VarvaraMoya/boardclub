@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Регистрация')}"></head>
+<body>
+<header th:replace="~{layout :: bar('')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<section class="auth"><p class="eyebrow">Клуб настольных игр</p><h1>Регистрация</h1>
+<form class="stack" th:action="@{/signup}" th:object="${form}" method="post"><div th:replace="~{layout :: errors}"></div>
+<label>Имя в клубе<input th:field="*{displayName}" maxlength="80" autocomplete="name" required></label>
+<label>Логин<input th:field="*{login}" autocomplete="username" minlength="3" maxlength="32" required><small>3–32 знака. Латинские буквы, цифры, точка, дефис и подчёркивание.</small></label>
+<label>Пароль<input type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required><small>От 8 символов, до 72 байт.</small></label>
+<button>Создать учётную запись</button></form><a class="under" th:href="@{/login}">Вернуться ко входу</a></section>
+</main>
+</body>
+</html>

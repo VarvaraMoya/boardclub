@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DemoData.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Клуб настольных игр</a> &gt; <a href="index.source.html" class="el_package">ru.fa.boardclub</a> &gt; <span class="el_source">DemoData.java</span></div><h1>DemoData.java</h1><pre class="source lang-java linenums">package ru.fa.boardclub;
+
+import java.time.*;
+import org.springframework.boot.*;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+@Component
+@Profile(&quot;demo&quot;)
+public class DemoData implements ApplicationRunner {
+    private final ClubUsers users;
+    private final Games games;
+    private final Meetings meetings;
+    private final Bookings bookings;
+    private final PasswordEncoder encoder;
+    private final Clock clock;
+
+    public DemoData(ClubUsers users, Games games, Meetings meetings, Bookings bookings,
+<span class="fc" id="L21">                    PasswordEncoder encoder, Clock clock) {</span>
+<span class="fc" id="L22">        this.users = users;</span>
+<span class="fc" id="L23">        this.games = games;</span>
+<span class="fc" id="L24">        this.meetings = meetings;</span>
+<span class="fc" id="L25">        this.bookings = bookings;</span>
+<span class="fc" id="L26">        this.encoder = encoder;</span>
+<span class="fc" id="L27">        this.clock = clock;</span>
+<span class="fc" id="L28">    }</span>
+
+    @Override
+    @Transactional
+    public void run(ApplicationArguments args) {
+<span class="pc bpc" id="L33" title="1 of 4 branches missed.">        if (users.count() &gt; 0 || games.count() &gt; 0) return;</span>
+<span class="fc" id="L34">        String hash = encoder.encode(&quot;ClubDemo2026!&quot;);</span>
+<span class="fc" id="L35">        users.save(new ClubUser(&quot;admin&quot;, &quot;Администратор клуба&quot;, hash, Role.ADMIN));</span>
+<span class="fc" id="L36">        users.save(new ClubUser(&quot;staff&quot;, &quot;Ведущий встреч&quot;, hash, Role.STAFF));</span>
+<span class="fc" id="L37">        ClubUser member = users.save(new ClubUser(&quot;player&quot;, &quot;Участник клуба&quot;, hash, Role.MEMBER));</span>
+<span class="fc" id="L38">        ClubUser guest = users.save(new ClubUser(&quot;guest&quot;, &quot;Гость клуба&quot;, hash, Role.MEMBER));</span>
+<span class="fc" id="L39">        Game go = game(&quot;Го&quot;, &quot;Стратегия&quot;, 2, 2, 60, &quot;Партия для двух участников. Игра подходит для встреч, на которых ведущий разбирает решения за доской.&quot;);</span>
+<span class="fc" id="L40">        Game chess = game(&quot;Шахматы&quot;, &quot;Стратегия&quot;, 2, 2, 45, &quot;Клуб проводит учебные партии и встречи для свободной игры. Продолжительность указана для одного раунда.&quot;);</span>
+<span class="fc" id="L41">        Game domino = game(&quot;Домино&quot;, &quot;Семейная&quot;, 2, 4, 30, &quot;Короткая партия с костяшками. В расписании клуба встречаются одиночные и парные форматы.&quot;);</span>
+<span class="fc" id="L42">        game(&quot;Нарды&quot;, &quot;Тактика&quot;, 2, 2, 35, &quot;Парная игра с шашками и кубиками. Подходит для вводного занятия с ведущим.&quot;);</span>
+<span class="fc" id="L43">        game(&quot;Реверси&quot;, &quot;Логическая&quot;, 2, 2, 25, &quot;Игра на квадратной доске с двусторонними фишками. В клубе её предлагают для коротких встреч.&quot;);</span>
+<span class="fc" id="L44">        game(&quot;Шашки&quot;, &quot;Логическая&quot;, 2, 2, 20, &quot;Быстрые пары за одним столом. Указанное время используется при планировании клуба.&quot;);</span>
+<span class="fc" id="L45">        LocalDate today = LocalDate.now(clock);</span>
+<span class="fc" id="L46">        Meeting past = meeting(go, today.minusDays(2).atTime(19, 0), &quot;Большой зал&quot;, 4);</span>
+<span class="fc" id="L47">        bookings.save(new Booking(past, member, past.getStartsAt().minusHours(24)));</span>
+<span class="fc" id="L48">        bookings.save(new Booking(past, guest, past.getStartsAt().minusHours(12)));</span>
+<span class="fc" id="L49">        Meeting evening = meeting(chess, today.plusDays(1).atTime(19, 0), &quot;Зал 1&quot;, 8);</span>
+<span class="fc" id="L50">        bookings.save(new Booking(evening, guest, LocalDateTime.now(clock)));</span>
+<span class="fc" id="L51">        meeting(domino, today.plusDays(2).atTime(18, 30), &quot;Малая гостиная&quot;, 4);</span>
+<span class="fc" id="L52">        meeting(go, today.plusDays(4).atTime(17, 0), &quot;Большой зал&quot;, 6);</span>
+<span class="fc" id="L53">    }</span>
+
+    private Game game(String title, String genre, int min, int max, int minutes, String description) {
+<span class="fc" id="L56">        Game game = new Game();</span>
+<span class="fc" id="L57">        game.update(new GameForm(title, genre, min, max, minutes, description));</span>
+<span class="fc" id="L58">        return games.save(game);</span>
+    }
+
+    private Meeting meeting(Game game, LocalDateTime start, String room, int capacity) {
+<span class="fc" id="L62">        Meeting meeting = new Meeting();</span>
+<span class="fc" id="L63">        meeting.update(game, new MeetingForm(game.getId(), start, room, capacity));</span>
+<span class="fc" id="L64">        return meetings.save(meeting);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

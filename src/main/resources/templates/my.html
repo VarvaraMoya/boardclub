@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Мои записи')}"></head>
+<body>
+<header th:replace="~{layout :: bar('my')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<p class="eyebrow">Личный раздел</p><h1>Мои записи</h1><div class="table-box"><table><thead><tr><th>Начало, МСК</th><th>Игра</th><th>Место</th><th>Запись</th></tr></thead><tbody>
+<tr th:each="b : ${bookings}"><td class="date" th:text="${#temporals.format(b.meeting.startsAt,'dd.MM.yyyy · HH:mm')}"></td>
+<td class="strong" th:text="${b.meeting.game.title}"></td><td th:text="${b.meeting.room}"></td><td><form th:if="${b.meeting.startsAt.isAfter(now)}" method="post" th:action="@{/my/{id}/cancel(id=${b.meeting.id})}"><button class="subtle">Отменить запись</button></form>
+<span th:unless="${b.meeting.startsAt.isAfter(now)}">Завершена</span></td></tr><tr th:if="${bookings.empty}"><td colspan="4" class="empty">У вас пока нет записей. <a th:href="@{/meetings}">Открыть расписание</a></td></tr></tbody></table></div>
+</main>
+</body>
+</html>

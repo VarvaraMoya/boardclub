@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Об авторе')}"></head>
+<body>
+<header th:replace="~{layout :: bar('about')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<p class="eyebrow">Курсовая работа</p><h1>Об авторе</h1><article class="panel"><h2>Маслова Варвара Ивановна</h2>
+<p>3 курс, группа ТРПО24-3. Финансовый университет при Правительстве Российской Федерации, Факультет информационных технологий и анализа больших данных.</p>
+<p>В рамках проекта реализовала веб-интерфейс клуба на Java и Spring MVC, настроила авторизацию с помощью Spring Security, спроектировала таблицы PostgreSQL и написала интеграционные тесты.</p>
+<p>Корпоративная почта<br><a th:href="|mailto:${contact}|" th:text="${contact}"></a></p>
+<p th:text="|Период работы: ${start} — ${finish}|"></p></article>
+</main>
+</body>
+</html>

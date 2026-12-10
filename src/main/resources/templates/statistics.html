@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Статистика')}"></head>
+<body>
+<header th:replace="~{layout :: bar('stats')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<p class="eyebrow">Работа клуба</p><h1>Статистика встреч</h1><form class="filters" th:action="@{/manage/statistics}"><label>С даты<input name="from" type="date" th:value="${from}" required></label>
+<label>По дату<input name="to" type="date" th:value="${to}" required></label><button>Показать</button></form>
+<div class="metrics"><div><span>Игр в каталоге</span><b th:text="${stats.games}"></b></div><div><span>Встреч за период</span><b th:text="${stats.meetings.size()}"></b></div>
+<div><span>Средняя заполненность</span><b th:text="${stats.averageFill == null ? '—' : #numbers.formatDecimal(stats.averageFill, 1, 1) + ' %'}"></b></div>
+<div><span>От записи до начала</span><b th:text="${stats.leadMinutes == null ? '—' : #numbers.formatDecimal(stats.leadMinutes, 1, 0) + ' мин'}"></b></div></div>
+<p class="hint">Заполненность усредняется по встречам. Время ожидания рассчитано по записям на уже начавшиеся встречи. Прочерк означает отсутствие наблюдений.</p>
+<div class="table-box"><table><thead><tr><th>Начало, МСК</th><th>Игра</th><th>Записей</th><th>Мест</th><th>Занято</th></tr></thead><tbody>
+<tr th:each="m : ${stats.meetings}"><td th:text="${#temporals.format(m.startsAt,'dd.MM.yyyy · HH:mm')}"></td><td th:text="${m.title}"></td><td th:text="${m.taken}"></td><td th:text="${m.capacity}"></td><td th:text="|${#numbers.formatDecimal(m.percent(), 1, 1)} %|"></td></tr>
+<tr th:if="${stats.meetings.empty}"><td class="empty" colspan="5">За выбранный период встреч нет.</td></tr></tbody></table></div>
+<section sec:authorize="hasRole('ADMIN')"><h2>Пользователи системы</h2><p th:text="|Всего зарегистрировано: ${totalUsers}|"></p><div class="inline"><span th:each="entry : ${roleCounts}" th:text="|${entry.key.title} · ${entry.value}|"></span></div></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Записи клуба')}"></head>
+<body>
+<header th:replace="~{layout :: bar('bookings')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<p class="eyebrow">Для сотрудников</p><h1>Записи клуба</h1><form class="filters" th:action="@{/manage/bookings}">
+<label>Участник, игра или место<input name="q" th:value="${param.q}" placeholder="Имя, логин, игра, зал"></label><label>По дате встречи<select name="sort"><option value="early" th:selected="${sort != 'late'}">Сначала ранние</option><option value="late" th:selected="${sort == 'late'}">Сначала поздние</option></select></label><button>Найти</button><a th:href="@{/manage/bookings}">Сбросить</a></form>
+<div class="table-box"><table><thead><tr><th>Участник</th><th>Логин</th><th>Игра и место</th><th>Начало, МСК</th></tr></thead><tbody><tr th:each="b : ${bookings}"><td th:text="${b.user.displayName}"></td><td th:text="${b.user.login}"></td>
+<td th:text="|${b.meeting.game.title} · ${b.meeting.room}|"></td><td th:text="${#temporals.format(b.meeting.startsAt,'dd.MM.yyyy · HH:mm')}"></td></tr>
+<tr th:if="${bookings.empty}"><td class="empty" colspan="4">Записей по запросу нет.</td></tr></tbody></table></div>
+</main>
+</body>
+</html>

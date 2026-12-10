@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SecurityConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Клуб настольных игр</a> &gt; <a href="index.source.html" class="el_package">ru.fa.boardclub</a> &gt; <span class="el_source">SecurityConfig.java</span></div><h1>SecurityConfig.java</h1><pre class="source lang-java linenums">package ru.fa.boardclub;
+
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import java.io.IOException;
+import org.springframework.context.annotation.*;
+import org.springframework.dao.DataAccessException;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Configuration
+<span class="fc" id="L20">public class SecurityConfig {</span>
+    @Bean
+<span class="fc" id="L22">    PasswordEncoder encoder() { return new BCryptPasswordEncoder(); }</span>
+
+    @Bean
+    UserDetailsService userDetails(ClubUsers users) {
+<span class="fc" id="L26">        return login -&gt; users.findByLogin(Accounts.normalize(login))</span>
+<span class="fc" id="L27">            .map(u -&gt; User.withUsername(u.getLogin()).password(u.getPasswordHash())</span>
+<span class="fc" id="L28">                    .roles(u.getRole().name()).build())</span>
+<span class="fc" id="L29">            .orElseThrow(() -&gt; new UsernameNotFoundException(&quot;Пользователь не найден&quot;));</span>
+    }
+
+    @Bean
+    SecurityFilterChain security(HttpSecurity http, ClubUsers users) throws Exception {
+<span class="fc" id="L34">        return http.authorizeHttpRequests(rules -&gt; rules</span>
+<span class="fc" id="L35">                    .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()</span>
+<span class="fc" id="L36">                    .requestMatchers(&quot;/login&quot;, &quot;/signup&quot;, &quot;/style.css&quot;, &quot;/error&quot;).permitAll()</span>
+<span class="fc" id="L37">                    .requestMatchers(&quot;/admin/**&quot;).hasRole(&quot;ADMIN&quot;)</span>
+<span class="fc" id="L38">                    .requestMatchers(&quot;/manage/**&quot;).hasAnyRole(&quot;STAFF&quot;, &quot;ADMIN&quot;)</span>
+<span class="fc" id="L39">                    .requestMatchers(&quot;/meetings/*/join&quot;).hasRole(&quot;MEMBER&quot;)</span>
+<span class="fc" id="L40">                    .anyRequest().authenticated())</span>
+<span class="fc" id="L41">                .formLogin(form -&gt; form.loginPage(&quot;/login&quot;).defaultSuccessUrl(&quot;/games&quot;, true).permitAll())</span>
+<span class="fc" id="L42">                .logout(logout -&gt; logout.logoutSuccessUrl(&quot;/login?logout&quot;).permitAll())</span>
+<span class="fc" id="L43">                .addFilterBefore(new CurrentRoleFilter(users), AuthorizationFilter.class)</span>
+<span class="fc" id="L44">                .build();</span>
+    }
+
+    // A role changed by an administrator takes effect on the next request.
+    static class CurrentRoleFilter extends OncePerRequestFilter {
+        private final ClubUsers users;
+<span class="fc" id="L50">        CurrentRoleFilter(ClubUsers users) { this.users = users; }</span>
+
+        @Override
+        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                                        FilterChain chain) throws ServletException, IOException {
+<span class="fc" id="L55">            Authentication auth = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="pc bpc" id="L56" title="1 of 4 branches missed.">            if (auth != null &amp;&amp; auth.getPrincipal() instanceof UserDetails) {</span>
+                boolean current;
+                try {
+<span class="fc" id="L59">                    current = users.findByLogin(auth.getName())</span>
+<span class="fc" id="L60">                        .map(u -&gt; auth.getAuthorities().contains(new SimpleGrantedAuthority(&quot;ROLE_&quot; + u.getRole())))</span>
+<span class="fc" id="L61">                        .orElse(false);</span>
+<span class="nc" id="L62">                } catch (DataAccessException unavailable) {</span>
+<span class="nc" id="L63">                    response.sendError(503);</span>
+<span class="nc" id="L64">                    return;</span>
+<span class="fc" id="L65">                }</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">                if (!current) {</span>
+<span class="fc" id="L67">                    HttpSession session = request.getSession(false);</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">                    if (session != null) session.invalidate();</span>
+<span class="fc" id="L69">                    SecurityContextHolder.clearContext();</span>
+<span class="fc" id="L70">                    response.sendRedirect(request.getContextPath() + &quot;/login?role&quot;);</span>
+<span class="fc" id="L71">                    return;</span>
+                }
+            }
+<span class="fc" id="L74">            chain.doFilter(request, response);</span>
+<span class="fc" id="L75">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

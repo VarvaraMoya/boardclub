@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MeetingService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Клуб настольных игр</a> &gt; <a href="index.source.html" class="el_package">ru.fa.boardclub</a> &gt; <span class="el_source">MeetingService.java</span></div><h1>MeetingService.java</h1><pre class="source lang-java linenums">package ru.fa.boardclub;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class MeetingService {
+    private final Meetings meetings;
+    private final Games games;
+    private final Bookings bookings;
+    private final ClubUsers users;
+    private final Clock clock;
+
+<span class="fc" id="L20">    public MeetingService(Meetings meetings, Games games, Bookings bookings, ClubUsers users, Clock clock) {</span>
+<span class="fc" id="L21">        this.meetings = meetings;</span>
+<span class="fc" id="L22">        this.games = games;</span>
+<span class="fc" id="L23">        this.bookings = bookings;</span>
+<span class="fc" id="L24">        this.users = users;</span>
+<span class="fc" id="L25">        this.clock = clock;</span>
+<span class="fc" id="L26">    }</span>
+
+    public List&lt;MeetingRow&gt; schedule(String query, boolean allDates, String sort) {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        Sort order = sort.equals(&quot;late&quot;) ? Sort.by(&quot;startsAt&quot;).descending() : Sort.by(&quot;startsAt&quot;);</span>
+<span class="fc" id="L30">        return meetings.schedule(query.strip(), allDates, LocalDateTime.now(clock), order.and(Sort.by(&quot;id&quot;)));</span>
+    }
+
+    public Meeting get(long id) {
+<span class="fc" id="L34">        return meetings.findById(id).orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND));</span>
+    }
+
+    @Transactional
+    public Meeting save(Long id, MeetingForm form) {
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        Meeting meeting = id == null ? new Meeting() : locked(id);</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (id != null) requireFuture(meeting.getStartsAt());</span>
+<span class="fc" id="L41">        requireFuture(form.startsAt());</span>
+<span class="fc" id="L42">        Game game = games.findById(form.gameId())</span>
+<span class="fc" id="L43">                .orElseThrow(() -&gt; new RuleViolation(&quot;Выбранной игры больше нет в каталоге.&quot;));</span>
+<span class="fc bfc" id="L44" title="All 4 branches covered.">        if (id != null &amp;&amp; form.capacity() &lt; bookings.countByMeetingId(id)) {</span>
+<span class="fc" id="L45">            throw new RuleViolation(&quot;Вместимость меньше числа записавшихся участников.&quot;);</span>
+        }
+<span class="fc" id="L47">        meeting.update(game, form);</span>
+<span class="fc" id="L48">        return meetings.saveAndFlush(meeting);</span>
+    }
+
+    @Transactional
+    public void remove(long id, boolean confirmed) {
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (!confirmed) throw new RuleViolation(&quot;Подтвердите удаление встречи вместе с её записями.&quot;);</span>
+<span class="fc" id="L54">        meetings.delete(locked(id));</span>
+<span class="fc" id="L55">        meetings.flush();</span>
+<span class="fc" id="L56">    }</span>
+
+    @Transactional
+    public void join(long meetingId, String login) {
+<span class="fc" id="L60">        Meeting meeting = locked(meetingId);</span>
+<span class="fc" id="L61">        requireFuture(meeting.getStartsAt());</span>
+<span class="fc" id="L62">        ClubUser user = users.findByLogin(login).orElseThrow();</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (user.getRole() != Role.MEMBER) throw new ResponseStatusException(HttpStatus.FORBIDDEN);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (bookings.existsByMeetingIdAndUserId(meetingId, user.getId())) {</span>
+<span class="fc" id="L65">            throw new RuleViolation(&quot;Вы уже записаны на эту встречу.&quot;);</span>
+        }
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (bookings.countByMeetingId(meetingId) &gt;= meeting.getCapacity()) {</span>
+<span class="fc" id="L68">            throw new RuleViolation(&quot;На этой встрече уже нет свободных мест.&quot;);</span>
+        }
+<span class="fc" id="L70">        bookings.saveAndFlush(new Booking(meeting, user, LocalDateTime.now(clock)));</span>
+<span class="fc" id="L71">    }</span>
+
+    @Transactional
+    public void cancel(long meetingId, String login) {
+<span class="fc" id="L75">        Meeting meeting = locked(meetingId);</span>
+<span class="fc" id="L76">        requireFuture(meeting.getStartsAt());</span>
+<span class="fc" id="L77">        Booking own = bookings.findByMeetingIdAndUserLogin(meetingId, login)</span>
+<span class="fc" id="L78">                .orElseThrow(() -&gt; new RuleViolation(&quot;У вас нет записи на эту встречу.&quot;));</span>
+<span class="fc" id="L79">        bookings.delete(own);</span>
+<span class="fc" id="L80">    }</span>
+
+    private Meeting locked(long id) {
+<span class="fc" id="L83">        return meetings.lockById(id).orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND));</span>
+    }
+
+    private void requireFuture(LocalDateTime startsAt) {
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (!startsAt.isAfter(LocalDateTime.now(clock))) {</span>
+<span class="fc" id="L88">            throw new RuleViolation(&quot;Время начала уже наступило. Операция доступна только для будущей встречи.&quot;);</span>
+        }
+<span class="fc" id="L90">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

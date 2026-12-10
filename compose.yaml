@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: boardclub
+      POSTGRES_USER: boardclub
+      POSTGRES_PASSWORD: ${CLUB_DB_PASSWORD:-boardclub_local}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - club_data:/var/lib/postgresql
+volumes:
+  club_data: {}

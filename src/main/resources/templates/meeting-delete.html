@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Удаление встречи')}"></head>
+<body>
+<header th:replace="~{layout :: bar('meetings')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<a class="back" th:href="@{/meetings}">← Встречи</a><h1>Удаление встречи</h1><div class="panel"><h2 th:text="${meeting.game.title}"></h2>
+<p th:text="|${#temporals.format(meeting.startsAt, 'dd.MM.yyyy HH:mm')} · ${meeting.room}|"></p>
+<p th:text="|Связанных записей: ${count}. При подтверждении они будут удалены вместе со встречей.|"></p>
+<form class="actions" th:action="@{/manage/meetings/{id}/delete(id=${meeting.id})}" method="post"><input type="hidden" name="confirmed" value="true">
+<button class="danger-fill">Подтвердить удаление</button><a th:href="@{/meetings}">Оставить встречу</a></form></div>
+</main>
+</body>
+</html>

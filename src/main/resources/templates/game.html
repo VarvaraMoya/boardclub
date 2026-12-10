@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Карточка игры')}"></head>
+<body>
+<header th:replace="~{layout :: bar('games')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<a class="back" th:href="@{/games}">← Игротека</a><p class="eyebrow">Карточка игры</p><h1 th:text="${game.title}"></h1>
+<div class="detail"><dl class="facts"><div><dt>Жанр</dt><dd th:text="${game.genre}"></dd></div><div><dt>Игроков</dt><dd th:text="|${game.minPlayers}–${game.maxPlayers}|"></dd></div>
+<div><dt>Партия</dt><dd th:text="|${game.minutes} мин|"></dd></div></dl><h2>Описание</h2><p class="description" th:text="${game.description}"></p>
+<a th:href="@{/meetings(q=${game.title})}">Посмотреть встречи по игре</a></div>
+<div class="actions" sec:authorize="hasAnyRole('STAFF','ADMIN')"><a class="button" th:href="@{/manage/games/{id}/edit(id=${game.id})}">Редактировать</a>
+<form th:action="@{/manage/games/{id}/delete(id=${game.id})}" method="post"><button class="subtle danger">Удалить игру</button></form></div>
+</main>
+</body>
+</html>

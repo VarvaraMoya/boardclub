@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AccountController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Клуб настольных игр</a> &gt; <a href="index.source.html" class="el_package">ru.fa.boardclub</a> &gt; <span class="el_source">AccountController.java</span></div><h1>AccountController.java</h1><pre class="source lang-java linenums">package ru.fa.boardclub;
+
+import jakarta.validation.Valid;
+import java.security.Principal;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+public class AccountController {
+    private final Accounts accounts;
+    private final ClubUsers users;
+
+<span class="fc" id="L18">    public AccountController(Accounts accounts, ClubUsers users) {</span>
+<span class="fc" id="L19">        this.accounts = accounts;</span>
+<span class="fc" id="L20">        this.users = users;</span>
+<span class="fc" id="L21">    }</span>
+
+    @GetMapping(&quot;/&quot;)
+<span class="fc" id="L24">    String home() { return &quot;redirect:/games&quot;; }</span>
+
+    @GetMapping(&quot;/login&quot;)
+<span class="fc" id="L27">    String login() { return &quot;login&quot;; }</span>
+
+    @GetMapping(&quot;/signup&quot;)
+    String signup(Model model) {
+<span class="fc" id="L31">        model.addAttribute(&quot;form&quot;, new SignupForm(&quot;&quot;, &quot;&quot;, &quot;&quot;));</span>
+<span class="fc" id="L32">        return &quot;signup&quot;;</span>
+    }
+
+    @PostMapping(&quot;/signup&quot;)
+    String register(@Valid @ModelAttribute(&quot;form&quot;) SignupForm form, BindingResult errors) {
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (!errors.hasErrors()) {</span>
+            try {
+<span class="fc" id="L39">                accounts.register(form);</span>
+<span class="fc" id="L40">                return &quot;redirect:/login?created&quot;;</span>
+<span class="fc" id="L41">            } catch (RuleViolation e) {</span>
+<span class="fc" id="L42">                errors.reject(&quot;input&quot;, e.getMessage());</span>
+<span class="nc" id="L43">            } catch (DataIntegrityViolationException e) {</span>
+<span class="nc" id="L44">                errors.reject(&quot;conflict&quot;, &quot;Этот логин уже занят.&quot;);</span>
+<span class="fc" id="L45">            }</span>
+        }
+<span class="fc" id="L47">        return &quot;signup&quot;;</span>
+    }
+
+    @GetMapping(&quot;/admin/users&quot;)
+    String users(Model model) {
+<span class="fc" id="L52">        model.addAttribute(&quot;users&quot;, users.findAllByOrderByLogin());</span>
+<span class="fc" id="L53">        model.addAttribute(&quot;roles&quot;, Role.values());</span>
+<span class="fc" id="L54">        return &quot;users&quot;;</span>
+    }
+
+    @PostMapping(&quot;/admin/users/{id}/role&quot;)
+    String change(@PathVariable long id, @RequestParam Role role, Principal principal, RedirectAttributes flash) {
+        try {
+<span class="fc" id="L60">            accounts.changeRole(id, role, principal.getName());</span>
+<span class="fc" id="L61">            flash.addFlashAttribute(&quot;notice&quot;, &quot;Роль сохранена.&quot;);</span>
+<span class="fc" id="L62">        } catch (RuleViolation e) {</span>
+<span class="fc" id="L63">            flash.addFlashAttribute(&quot;problem&quot;, e.getMessage());</span>
+<span class="fc" id="L64">        }</span>
+<span class="fc" id="L65">        return &quot;redirect:/admin/users&quot;;</span>
+    }
+
+    @GetMapping(&quot;/about&quot;)
+    String about(Model model, @Value(&quot;${club.author-contact}&quot;) String contact,
+                 @Value(&quot;${club.author-start}&quot;) String start, @Value(&quot;${club.author-finish}&quot;) String finish) {
+<span class="fc" id="L71">        model.addAttribute(&quot;contact&quot;, contact);</span>
+<span class="fc" id="L72">        model.addAttribute(&quot;start&quot;, start);</span>
+<span class="fc" id="L73">        model.addAttribute(&quot;finish&quot;, finish);</span>
+<span class="fc" id="L74">        return &quot;about&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

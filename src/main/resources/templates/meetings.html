@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Встречи')}"></head>
+<body>
+<header th:replace="~{layout :: bar('meetings')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<div class="heading"><div><p class="eyebrow">Расписание клуба · время московское</p><h1>Игровые встречи</h1></div>
+<a class="button" sec:authorize="hasAnyRole('STAFF','ADMIN')" th:href="@{/manage/meetings/new}">Добавить встречу</a></div>
+<form class="filters" th:action="@{/meetings}"><label>Игра или место<input name="q" placeholder="Найти встречу" th:value="${param.q}"></label>
+<label>Период<select name="all"><option value="false" th:selected="${!all}">Предстоящие</option><option value="true" th:selected="${all}">Все даты</option></select></label>
+<label>Порядок<select name="sort"><option value="early" th:selected="${sort != 'late'}">Сначала ранние</option><option value="late" th:selected="${sort == 'late'}">Сначала поздние</option></select></label>
+<button>Показать</button><a th:href="@{/meetings}">Сбросить</a></form>
+<div class="table-box"><table><thead><tr><th>Начало</th><th>Игра</th><th>Место</th><th>Свободно / всего</th><th>Действие</th></tr></thead><tbody><tr th:each="m : ${meetings}">
+<td class="date" th:text="${#temporals.format(m.startsAt, 'dd.MM.yyyy · HH:mm')}"></td><td class="strong" th:text="${m.title}"></td><td th:text="${m.room}"></td>
+<td th:text="|${m.free()} / ${m.capacity}|"></td><td>
+<th:block sec:authorize="hasRole('MEMBER')">
+<span class="muted" th:if="${!m.startsAt.isAfter(now)}">Завершена</span>
+<th:block th:if="${m.startsAt.isAfter(now)}"><a th:if="${own.contains(m.id)}" th:href="@{/my}">Вы записаны</a>
+<span th:if="${!own.contains(m.id) and m.free() == 0}">Мест нет</span>
+<form th:if="${!own.contains(m.id) and m.free() > 0}" method="post" th:action="@{/meetings/{id}/join(id=${m.id})}"><button class="small">Записаться</button></form></th:block></th:block>
+<div class="inline" sec:authorize="hasAnyRole('STAFF','ADMIN')"><a th:if="${m.startsAt.isAfter(now)}" th:href="@{/manage/meetings/{id}/edit(id=${m.id})}">Изменить</a>
+<a class="danger" th:href="@{/manage/meetings/{id}/delete(id=${m.id})}">Удалить</a></div></td></tr>
+<tr th:if="${meetings.empty}"><td colspan="5" class="empty">Встречи не найдены. Проверьте период и строку поиска.</td></tr></tbody></table></div>
+</main>
+</body>
+</html>

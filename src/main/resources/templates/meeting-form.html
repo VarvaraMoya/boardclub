@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Данные встречи')}"></head>
+<body>
+<header th:replace="~{layout :: bar('meetings')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<a class="back" th:href="@{/meetings}">← Встречи</a><h1 th:text="${id == null ? 'Новая встреча' : 'Редактирование встречи'}"></h1>
+<p class="notice" th:if="${games.empty}">Сначала <a th:href="@{/manage/games/new}">добавьте игру в каталог</a>.</p>
+<form th:unless="${games.empty}" class="panel stack" th:object="${form}" method="post" th:action="${id == null} ? @{/manage/meetings} : @{/manage/meetings/{id}(id=${id})}">
+<div th:replace="~{layout :: errors}"></div><label>Игра<select th:field="*{gameId}" required><option value="">Выберите игру</option><option th:each="g : ${games}" th:value="${g.id}" th:text="${g.title}"></option></select></label>
+<label>Начало по Москве<input type="datetime-local" th:field="*{startsAt}" required></label><label>Место<input th:field="*{room}" maxlength="80" required></label>
+<label>Число мест<input type="number" th:field="*{capacity}" min="1" max="100" required></label><button>Сохранить встречу</button></form>
+</main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Сообщение')}"></head>
+<body>
+<header th:replace="~{layout :: bar('')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<p class="eyebrow" th:text="|Код ${status}|"></p><div th:switch="${status}">
+<h1 th:case="403">Доступ ограничен</h1><h1 th:case="404">Страница не найдена</h1><h1 th:case="503">Хранилище временно недоступно</h1><h1 th:case="*">Не удалось выполнить запрос</h1></div>
+<p th:if="${status == 403}">Проверьте права доступа. Если форма была открыта давно, войдите снова и повторите действие.</p>
+<p th:if="${status == 404}">Проверьте адрес или выберите раздел в меню.</p><p th:unless="${status == 403 or status == 404}">Вернитесь к предыдущей странице и повторите попытку позже.</p>
+<a class="button" th:href="@{/}">На главную</a>
+</main>
+</body>
+</html>

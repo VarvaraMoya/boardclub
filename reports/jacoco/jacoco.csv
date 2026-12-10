@@ -1,0 +1,26 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Клуб настольных игр,ru.fa.boardclub,Meeting,0,36,0,0,0,11,0,7,0,7
+Клуб настольных игр,ru.fa.boardclub,MeetingRow,0,38,0,0,0,3,0,3,0,3
+Клуб настольных игр,ru.fa.boardclub,BoardClubApplication,5,7,0,0,2,2,1,2,1,2
+Клуб настольных игр,ru.fa.boardclub,Statistics,0,76,0,8,0,13,0,6,0,2
+Клуб настольных игр,ru.fa.boardclub,GameController,0,116,0,4,0,24,0,8,0,6
+Клуб настольных игр,ru.fa.boardclub,WebErrors,14,40,0,0,3,9,2,5,2,5
+Клуб настольных игр,ru.fa.boardclub,Game,0,55,0,0,0,15,0,9,0,9
+Клуб настольных игр,ru.fa.boardclub,AccountController,5,97,0,2,2,28,0,9,0,8
+Клуб настольных игр,ru.fa.boardclub,StatisticsController,0,104,0,8,0,17,0,6,0,2
+Клуб настольных игр,ru.fa.boardclub,GameForm,0,40,0,0,0,3,0,2,0,2
+Клуб настольных игр,ru.fa.boardclub,Role,0,35,0,0,0,4,0,3,0,3
+Клуб настольных игр,ru.fa.boardclub,MeetingController,4,267,0,6,0,56,1,14,1,11
+Клуб настольных игр,ru.fa.boardclub,Catalog,1,205,1,27,1,29,1,23,0,9
+Клуб настольных игр,ru.fa.boardclub,MeetingService,0,268,0,20,0,43,0,23,0,13
+Клуб настольных игр,ru.fa.boardclub,Booking,6,21,0,0,2,8,2,4,2,4
+Клуб настольных игр,ru.fa.boardclub,SecurityConfig.CurrentRoleFilter,5,64,2,6,3,15,2,5,0,3
+Клуб настольных игр,ru.fa.boardclub,DemoData,0,276,1,3,0,35,1,5,0,4
+Клуб настольных игр,ru.fa.boardclub,SignupForm,0,12,0,0,0,1,0,1,0,1
+Клуб настольных игр,ru.fa.boardclub,MeetingForm,0,29,0,0,0,2,0,2,0,2
+Клуб настольных игр,ru.fa.boardclub,SecurityConfig,0,149,0,0,0,17,0,10,0,10
+Клуб настольных игр,ru.fa.boardclub,Statistics.Summary,0,15,0,0,0,1,0,1,0,1
+Клуб настольных игр,ru.fa.boardclub,AdminSetup,0,56,0,8,0,10,0,6,0,2
+Клуб настольных игр,ru.fa.boardclub,Accounts,0,116,1,11,0,22,1,10,0,5
+Клуб настольных игр,ru.fa.boardclub,ClubUser,0,37,0,0,0,13,0,8,0,8
+Клуб настольных игр,ru.fa.boardclub,RuleViolation,0,4,0,0,0,1,0,1,0,1

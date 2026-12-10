@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Catalog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Клуб настольных игр</a> &gt; <a href="index.source.html" class="el_package">ru.fa.boardclub</a> &gt; <span class="el_source">Catalog.java</span></div><h1>Catalog.java</h1><pre class="source lang-java linenums">package ru.fa.boardclub;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class Catalog {
+    private final Games games;
+    private final Meetings meetings;
+
+<span class="fc" id="L15">    public Catalog(Games games, Meetings meetings) {</span>
+<span class="fc" id="L16">        this.games = games;</span>
+<span class="fc" id="L17">        this.meetings = meetings;</span>
+<span class="fc" id="L18">    }</span>
+
+    public Game get(long id) {
+<span class="fc" id="L21">        return games.findById(id).orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND));</span>
+    }
+
+    public List&lt;Game&gt; search(String q, String genre, Integer players, Integer minutes, String order) {
+<span class="fc bfc" id="L25" title="All 8 branches covered.">        if (players != null &amp;&amp; (players &lt; 1 || players &gt; 100)</span>
+<span class="fc bfc" id="L26" title="All 4 branches covered.">                || minutes != null &amp;&amp; (minutes &lt; 1 || minutes &gt; 1440)) {</span>
+<span class="fc" id="L27">            throw new RuleViolation(&quot;Введите число игроков от 1 до 100 и время от 1 до 1440 минут.&quot;);</span>
+        }
+<span class="fc bfc" id="L29" title="All 4 branches covered.">        Sort sort = switch (order) {</span>
+<span class="fc" id="L30">            case &quot;title-desc&quot; -&gt; Sort.by(Sort.Order.desc(&quot;title&quot;).ignoreCase());</span>
+<span class="fc" id="L31">            case &quot;time&quot; -&gt; Sort.by(&quot;minutes&quot;);</span>
+<span class="fc" id="L32">            case &quot;time-desc&quot; -&gt; Sort.by(&quot;minutes&quot;).descending();</span>
+<span class="fc" id="L33">            default -&gt; Sort.by(Sort.Order.asc(&quot;title&quot;).ignoreCase());</span>
+        };
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        return games.search(q.strip(), genre.strip(), players == null ? 0 : players,</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">                minutes == null ? 0 : minutes, sort.and(Sort.by(&quot;id&quot;)));</span>
+    }
+
+    @Transactional
+    public Game save(Long id, GameForm form) {
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (form.maxPlayers() &lt; form.minPlayers()) {</span>
+<span class="fc" id="L42">            throw new RuleViolation(&quot;Максимум игроков должен быть не меньше минимума.&quot;);</span>
+        }
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        Game game = id == null ? new Game() : locked(id);</span>
+<span class="fc" id="L45">        games.findByTitleIgnoreCase(form.title().strip()).ifPresent(other -&gt; {</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">            if (!other.getId().equals(id)) {</span>
+<span class="fc" id="L47">                throw new RuleViolation(&quot;Игра с таким названием уже есть.&quot;);</span>
+            }
+<span class="nc" id="L49">        });</span>
+<span class="fc" id="L50">        game.update(form);</span>
+<span class="fc" id="L51">        return games.saveAndFlush(game);</span>
+    }
+
+    @Transactional
+    public void remove(long id) {
+<span class="fc" id="L56">        Game game = locked(id);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (meetings.existsByGameId(id)) {</span>
+<span class="fc" id="L58">            throw new RuleViolation(&quot;Игра используется в расписании. Сначала измените или удалите связанные встречи.&quot;);</span>
+        }
+<span class="fc" id="L60">        games.delete(game);</span>
+<span class="fc" id="L61">    }</span>
+
+    private Game locked(long id) {
+<span class="fc" id="L64">        return games.lockById(id).orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

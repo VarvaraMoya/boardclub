@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ClubUser.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Клуб настольных игр</a> &gt; <a href="index.source.html" class="el_package">ru.fa.boardclub</a> &gt; <span class="el_source">ClubUser.java</span></div><h1>ClubUser.java</h1><pre class="source lang-java linenums">package ru.fa.boardclub;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = &quot;club_user&quot;)
+public class ClubUser {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String login;
+    private String displayName;
+    private String passwordHash;
+    @Enumerated(EnumType.STRING)
+    private Role role;
+
+<span class="fc" id="L17">    protected ClubUser() {}</span>
+
+<span class="fc" id="L19">    ClubUser(String login, String displayName, String passwordHash, Role role) {</span>
+<span class="fc" id="L20">        this.login = login;</span>
+<span class="fc" id="L21">        this.displayName = displayName;</span>
+<span class="fc" id="L22">        this.passwordHash = passwordHash;</span>
+<span class="fc" id="L23">        this.role = role;</span>
+<span class="fc" id="L24">    }</span>
+
+<span class="fc" id="L26">    void changeRole(Role role) { this.role = role; }</span>
+
+<span class="fc" id="L28">    public Long getId() { return id; }</span>
+<span class="fc" id="L29">    public String getLogin() { return login; }</span>
+<span class="fc" id="L30">    public String getDisplayName() { return displayName; }</span>
+<span class="fc" id="L31">    public String getPasswordHash() { return passwordHash; }</span>
+<span class="fc" id="L32">    public Role getRole() { return role; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

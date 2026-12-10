@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:fragment="head(title)">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title th:text="|${title} · Свой ход|">Свой ход</title><link rel="stylesheet" th:href="@{/style.css}">
+</head><body>
+<header class="bar" th:fragment="bar(active)"><div class="bar-in">
+  <a class="brand" th:href="@{/}"><span class="die" aria-hidden="true">⚄</span> Свой ход</a>
+  <nav aria-label="Главное меню" sec:authorize="isAuthenticated()">
+    <a th:href="@{/games}" th:classappend="${active == 'games'} ? 'active'">Игротека</a>
+    <a th:href="@{/meetings}" th:classappend="${active == 'meetings'} ? 'active'">Встречи</a>
+    <a th:href="@{/my}" th:classappend="${active == 'my'} ? 'active'">Мои записи</a>
+    <a sec:authorize="hasAnyRole('STAFF','ADMIN')" th:href="@{/manage/bookings}" th:classappend="${active == 'bookings'} ? 'active'">Записи клуба</a>
+    <a sec:authorize="hasAnyRole('STAFF','ADMIN')" th:href="@{/manage/statistics}" th:classappend="${active == 'stats'} ? 'active'">Статистика</a>
+    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">Роли</a>
+    <a th:href="@{/about}" th:classappend="${active == 'about'} ? 'active'">Об авторе</a>
+  </nav>
+  <form class="exit" sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post"><button type="submit">Выйти</button></form>
+</div></header>
+<div th:fragment="flash"><p class="notice" role="status" th:if="${notice}" th:text="${notice}"></p><p class="problem" role="alert" th:if="${problem}" th:text="${problem}"></p></div>
+<div th:fragment="errors" th:if="${#fields.hasAnyErrors()}" class="problem" role="alert"><strong>Проверьте введённые данные</strong>
+<ul><li th:each="item : ${#fields.allErrors()}" th:text="${item}"></li></ul></div>
+</body></html>

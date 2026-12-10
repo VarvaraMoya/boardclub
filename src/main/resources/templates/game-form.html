@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Данные игры')}"></head>
+<body>
+<header th:replace="~{layout :: bar('games')}"></header>
+<main class="wrap">
+  <div th:replace="~{layout :: flash}"></div>
+<a class="back" th:href="@{/games}">← Игротека</a><h1 th:text="${id == null ? 'Новая игра' : 'Редактирование игры'}"></h1>
+<form class="panel stack" method="post" th:object="${form}" th:action="${id == null} ? @{/manage/games} : @{/manage/games/{id}(id=${id})}">
+<div th:replace="~{layout :: errors}"></div>
+<label>Название<input th:field="*{title}" maxlength="100" required></label><label>Жанр<input th:field="*{genre}" maxlength="50" required></label>
+<div class="row"><label>Минимум игроков<input type="number" th:field="*{minPlayers}" min="1" max="100" required></label>
+<label>Максимум игроков<input type="number" th:field="*{maxPlayers}" min="1" max="100" required></label>
+<label>Длительность, мин<input type="number" th:field="*{minutes}" min="1" max="1440" required></label></div>
+<label>Описание<textarea th:field="*{description}" rows="3" maxlength="1500" required></textarea></label><button>Сохранить игру</button></form>
+</main>
+</body>
+</html>
